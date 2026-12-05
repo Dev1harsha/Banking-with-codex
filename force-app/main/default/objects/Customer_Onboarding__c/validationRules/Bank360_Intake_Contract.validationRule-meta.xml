@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Bank360_Intake_Contract</fullName>
+    <active>true</active>
+    <errorConditionFormula>OR(
+        NOT(REGEX(External_Id__c, "^[A-Z0-9_-]{1,40}$")),
+        ISBLANK(TRIM(Display_Name__c)),
+        NOT(OR(
+            AND(REGEX(Entity_Type__c, "^Business$"), $Permission.Bank360_Business),
+            AND(REGEX(Entity_Type__c, "^Individual$"), $Permission.Bank360_Individual)
+        ))
+    )</errorConditionFormula>
+    <errorMessage>Use an uppercase reference, a display name, and an entity type matching your onboarding persona.</errorMessage>
+</ValidationRule>

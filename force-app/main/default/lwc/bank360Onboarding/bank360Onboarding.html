@@ -1,0 +1,33 @@
+<template>
+    <lightning-card title="Customer Onboarding" icon-name="standard:account">
+        <lightning-button slot="actions" label="Refresh" onclick={refresh} disabled={busy}></lightning-button>
+        <div class="slds-p-around_medium slds-is-relative">
+            <template lwc:if={busy}>
+                <lightning-spinner size="small" alternative-text="Working"></lightning-spinner>
+            </template>
+            <template lwc:if={error}>
+                <p class="slds-text-color_error slds-m-bottom_small" role="alert">{error}</p>
+            </template>
+            <template lwc:if={result}>
+                <p class="slds-m-bottom_small" role="status">{result}</p>
+            </template>
+            <template lwc:if={hasRows}>
+                <ul class="slds-has-dividers_bottom-space">
+                    <template for:each={rows} for:item="row">
+                        <li key={row.Id} class="slds-item slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                            <div>
+                                <strong>{row.Display_Name__c}</strong>
+                                <p>{row.Entity_Type__c} · {row.External_Id__c}</p>
+                            </div>
+                            <lightning-button label="Verify" data-reference={row.External_Id__c}
+                                onclick={runVerification} disabled={busy}></lightning-button>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+            <template lwc:elseif={error}></template>
+            <template lwc:elseif={busy}></template>
+            <template lwc:else><p>No onboarding records yet.</p></template>
+        </div>
+    </lightning-card>
+</template>

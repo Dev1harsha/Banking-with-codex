@@ -1,0 +1,570 @@
+{
+  "info": {
+    "name": "Customer Bank 360",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "businessId",
+      "value": ""
+    },
+    {
+      "key": "individualId",
+      "value": ""
+    },
+    {
+      "key": "unavailableId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Register business",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const run = Date.now().toString(36).toUpperCase();",
+              "pm.collectionVariables.set('businessId', 'BIZ-' + run + '-REVIEW');",
+              "pm.collectionVariables.set('individualId', 'IND-' + run);",
+              "pm.collectionVariables.set('unavailableId', 'BIZ-' + run + '-UNAVAILABLE');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('Response contract', () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.externalId).to.eql(pm.collectionVariables.get('businessId'));",
+              "    pm.expect(body.entityType).to.eql(\"Business\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{businessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{instanceUrl}}/services/apexrest/bank360/v1/onboardings/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"externalId\":\"{{businessId}}\",\"entityType\":\"Business\",\"displayName\":\"Example Trading\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Read business",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.displayName).to.eql(\"Example Trading\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{businessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{instanceUrl}}/services/apexrest/bank360/v1/onboardings/{{businessId}}"
+      }
+    },
+    {
+      "name": "Verify business",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.decision).to.eql(\"Review\");",
+              "    pm.expect(body.externalId).to.eql(pm.collectionVariables.get('businessId'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{businessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{instanceUrl}}/services/apexrest/bank360/v1/onboardings/{{businessId}}/verification"
+      }
+    },
+    {
+      "name": "Reject duplicate",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('Response contract', () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.code).to.eql(\"DUPLICATE_ID\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{businessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{instanceUrl}}/services/apexrest/bank360/v1/onboardings/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"externalId\":\"{{businessId}}\",\"entityType\":\"Business\",\"displayName\":\"Example Trading\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Reject invalid JSON",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Response contract', () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.code).to.eql(\"INVALID_JSON\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{businessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{instanceUrl}}/services/apexrest/bank360/v1/onboardings/",
+        "body": {
+          "mode": "raw",
+          "raw": "{broken",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Reject wrong persona",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('Response contract', () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.code).to.eql(\"FORBIDDEN\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{businessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{instanceUrl}}/services/apexrest/bank360/v1/onboardings/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"externalId\":\"{{individualId}}\",\"entityType\":\"Individual\",\"displayName\":\"Example Customer\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Register individual",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('Response contract', () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.entityType).to.eql(\"Individual\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{individualToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{instanceUrl}}/services/apexrest/bank360/v1/onboardings/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"externalId\":\"{{individualId}}\",\"entityType\":\"Individual\",\"displayName\":\"Example Customer\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Read individual",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.externalId).to.eql(pm.collectionVariables.get('individualId'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{individualToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{instanceUrl}}/services/apexrest/bank360/v1/onboardings/{{individualId}}"
+      }
+    },
+    {
+      "name": "Verify individual",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response contract', () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.decision).to.eql(\"Clear\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{individualToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{instanceUrl}}/services/apexrest/bank360/v1/onboardings/{{individualId}}/verification"
+      }
+    },
+    {
+      "name": "Hide business from individual",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('Response contract', () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.code).to.eql(\"NOT_FOUND\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{individualToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{instanceUrl}}/services/apexrest/bank360/v1/onboardings/{{businessId}}"
+      }
+    },
+    {
+      "name": "Register outage example",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('Response contract', () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.externalId).to.eql(pm.collectionVariables.get('unavailableId'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{businessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{instanceUrl}}/services/apexrest/bank360/v1/onboardings/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"externalId\":\"{{unavailableId}}\",\"entityType\":\"Business\",\"displayName\":\"Provider Outage Demo\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Handle provider outage",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 503', () => pm.response.to.have.status(503));",
+              "pm.test('Response contract', () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.code).to.eql(\"PROVIDER_UNAVAILABLE\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{businessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{instanceUrl}}/services/apexrest/bank360/v1/onboardings/{{unavailableId}}/verification"
+      }
+    }
+  ]
+}
